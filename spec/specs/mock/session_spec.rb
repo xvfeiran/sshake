@@ -71,6 +71,19 @@ describe SSHake::Mock::Session do
       expect { session.execute('ps', raise_on_error: true) }.to raise_error SSHake::ExecutionError
     end
 
+    it 'should honour the session raise_on_error when other options are given' do
+      session.command_set.add('ps') { |r| r.exit_code = 2 }
+      session.raise_on_error = true
+      expect { session.execute('ps', timeout: 5) }.to raise_error SSHake::ExecutionError
+    end
+
+    it 'should not raise when raise_on_error is explicitly disabled for the command' do
+      session.command_set.add('ps') { |r| r.exit_code = 2 }
+      session.raise_on_error = true
+      response = session.execute('ps', timeout: 5, raise_on_error: false)
+      expect(response.exit_code).to eq 2
+    end
+
     it 'should succeed with exit code 0 when the command does not set an exit code' do
       session.command_set.add('ps') { |r| r.stdout = '12345' }
       response = session.execute('ps')

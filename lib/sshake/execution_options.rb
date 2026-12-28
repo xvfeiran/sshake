@@ -130,9 +130,10 @@ module SSHake
         when true
           options.sudo_user = 'root'
         end
-        # rubocop:disable Style/DoubleNegation
-        options.raise_on_error = !!hash[:raise_on_error]
-        # rubocop:enable Style/DoubleNegation
+        # Leave unset when the hash does not mention it, so
+        # BaseSession#handle_response falls back to the session's setting.
+        # An explicit value, including false, overrides that setting.
+        options.raise_on_error = hash[:raise_on_error] if hash.key?(:raise_on_error)
         options.stdin = hash[:stdin]
         options.stdout = hash[:stdout]
         options.stderr = hash[:stderr]

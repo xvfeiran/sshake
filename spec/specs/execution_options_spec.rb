@@ -48,6 +48,20 @@ describe SSHake::ExecutionOptions do
       expect(options.raise_on_error).to be true
     end
 
+    it 'should allow raise on error to be explicitly disabled' do
+      options = SSHake::ExecutionOptions.from_hash(
+        raise_on_error: false
+      )
+      expect(options.raise_on_error).to be false
+    end
+
+    it 'should leave raise_on_error unset when the hash does not mention it' do
+      options = SSHake::ExecutionOptions.from_hash(
+        timeout: 5
+      )
+      expect(options.raise_on_error).to be nil
+    end
+
     it 'should allow stdin to be provided' do
       options = SSHake::ExecutionOptions.from_hash(
         stdin: 'hello'
